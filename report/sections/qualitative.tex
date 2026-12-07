@@ -1,12 +1,23 @@
 \section{Planches de requêtes}
+Afin de compléter l'évaluation quantitative, trois requêtes sont illustrées ci-dessous. Pour chacune, les cinq plus proches voisins sont affichés pour le vecteur de forme A (ligne supérieure) et pour la fusion C (ligne inférieure), avec la distance de Manhattan. Les titres en \textcolor{green!60!black}{vert} indiquent un résultat pertinent (même catégorie que la requête), en \textcolor{red!70!black}{rouge} un résultat non pertinent.
+
 \begin{figure}[H]\centering
 \includegraphics[width=\textwidth]{../results/plots/retrieval_apple-1.png}
-\caption{Requête \texttt{apple-1.jpg} : 5 plus proches pour A et C.}\end{figure}
+\caption{Requête \texttt{apple-1.jpg} : cinq plus proches voisins pour les vecteurs A et C.}
+\label{fig:ret-apple}
+\end{figure}
+
 \begin{figure}[H]\centering
 \includegraphics[width=\textwidth]{../results/plots/retrieval_bat-1.png}
-\caption{Requête \texttt{bat-1.jpg}.}\end{figure}
+\caption{Requête \texttt{bat-1.jpg} : cinq plus proches voisins pour les vecteurs A et C.}
+\label{fig:ret-bat}
+\end{figure}
+
 \begin{figure}[H]\centering
 \includegraphics[width=\textwidth]{../results/plots/retrieval_bell-10.png}
-\caption{Requête \texttt{bell-10.jpg}.}\end{figure}
-Les premiers résultats appartiennent majoritairement à la catégorie de la
-requête, ce qui valide qualitativement la pertinence par préfixe.
+\caption{Requête \texttt{bell-10.jpg} : cinq plus proches voisins pour les vecteurs A et C.}
+\label{fig:ret-bell}
+\end{figure}
+
+\section{Interprétation}
+Dans l'ensemble, les premiers résultats appartiennent majoritairement à la catégorie de la requête, ce qui valide qualitativement la cohérence entre la vérité terrain par préfixe et la similarité géométrique perçue. On observe toutefois quelques confusions inter-catégories (par exemple entre formes à contour circulaire), ce qui explique que la P@5, bien qu'élevée (0,886), ne soit pas parfaite.

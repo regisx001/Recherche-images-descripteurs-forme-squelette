@@ -1,60 +1,156 @@
-\documentclass[12pt,a4paper]{report}
+\documentclass[12pt,a4paper,twoside]{report}
+
+% --- Encodage et langues ---
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
 \usepackage[french]{babel}
+
+% --- Mise en page ---
 \usepackage{geometry}
-\geometry{margin=2.5cm}
+\geometry{margin=2.5cm, headheight=15pt}
+
+% --- Typographie professionnelle ---
+\usepackage{microtype}
+\usepackage{setspace}
+\onehalfspacing
+
+% --- Couleurs académiques ---
+\usepackage{xcolor}
+\definecolor{primary}{RGB}{41,65,114}      % bleu institutionnel
+\definecolor{accent}{RGB}{180,50,50}       % rouge académique
+\definecolor{lightgray}{RGB}{245,245,245}
+
+% --- Titres de chapitres et sections ---
+\usepackage{titlesec}
+\titleformat{\chapter}[display]
+  {\normalfont\Large\bfseries\color{primary}}
+  {\chaptertitlename\ \thechapter}{12pt}{\Huge}
+\titleformat{\section}
+  {\normalfont\large\bfseries\color{primary}}
+  {\thesection}{1em}{}
+\titleformat{\subsection}
+  {\normalfont\normalsize\bfseries\color{primary!80!black}}
+  {\thesubsection}{1em}{}
+
+% --- En-têtes et pieds de page ---
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[LE]{\small\color{primary!70!black}\itshape Recherche d'images par descripteurs de forme}
+\fancyhead[RO]{\small\color{primary!70!black}\itshape \leftmark}
+\fancyfoot[C]{\small\color{primary!70!black}\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0pt}
+
+% --- Graphiques et figures ---
 \usepackage{graphicx}
-\usepackage{booktabs}
-\usepackage{amsmath,amssymb}
-\usepackage{hyperref}
 \usepackage{float}
 \usepackage{caption}
+\captionsetup{font={small,color=primary!80!black}, labelfont={bf,color=primary}}
+
+% --- Tableaux professionnels ---
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tabularx}
+
+% --- Mathématiques ---
+\usepackage{amsmath,amssymb}
+
+% --- Boîtes encadrées ---
+\usepackage{tcolorbox}
+\tcbuselibrary{skins}
+\newtcolorbox{abstractbox}{
+  colback=lightgray,
+  colframe=primary,
+  arc=2mm,
+  boxrule=0.8pt,
+  left=4mm, right=4mm, top=3mm, bottom=3mm
+}
+
+% --- Listes compactes ---
 \usepackage{enumitem}
-\title{Système de recherche d'images basé sur les descripteurs de forme et de squelette}
-\author{Devoir individuel — M'hamed AIT KBIR}
+\setlist{nosep, leftmargin=*}
+
+% --- Hyperliens ---
+\usepackage[hidelinks]{hyperref}
+
+% --- Références croisées intelligentes (après hyperref) ---
+\usepackage{cleveref}
+
+% --- Page de titre ---
+\title{
+  \vspace{2cm}
+  {\Huge\bfseries\color{primary} Recherche d'images par le contenu}\\[0.4cm]
+  {\LARGE\color{primary!80!black} Descripteurs de forme et de squelette}\\[1.5cm]
+  {\large Rapport académique}\\[0.3cm]
+  {\normalsize Devoir individuel --- M'hamed AIT KBIR}
+  \vspace{1cm}
+}
+\author{}
 \date{\today}
+
 \begin{document}
+
+% --- Page de titre ---
 \maketitle
-\begin{abstract}
-Sur un corpus fixe de 180 silhouettes binaires réparties en dix catégories,
-ce rapport mesure l'apport des descripteurs de squelette à la recherche
-d'images par le contenu, géométrique. Trois représentations sont
-comparées : les descripteurs de forme et de contour (vecteur A, 10 dimensions),
-les statistiques de squelette (vecteur B, 4 dimensions) et leur concaténation
-standardisée (vecteur C, 14 dimensions). La pertinence est définie par le
-préfixe des fichiers ; 179 requêtes possèdent au moins un voisin pertinent.
-Avec la distance de Manhattan, la fusion atteint une précision à cinq
-résultats de $0{,}8860$ et une mAP de $0{,}7990$, contre $0{,}7732$ pour la
-forme seule et $0{,}5496$ pour le squelette seul. Le code est documenté, testé
-et reproductible.
-\end{abstract}
+\thispagestyle{empty}
+
+% --- Résumé dans un encadré ---
+\begin{abstractbox}
+\noindent\textbf{\color{primary}Résumé.}
+Sur un corpus de 180 silhouettes binaires réparties en dix catégories, ce
+rapport évalue trois représentations pour la recherche d'images par le
+contenu (CBIR) géométrique : les descripteurs de forme et de contour
+(vecteur A, 10 dimensions), les statistiques de squelette (vecteur B,
+4 dimensions) et leur concaténation standardisée (vecteur C, 14 dimensions).
+La pertinence est définie par le préfixe des fichiers ; 179 requêtes
+possèdent au moins un voisin pertinent. Avec la distance de Manhattan, la
+fusion atteint une précision à cinq résultats de \textbf{0,8860} et une mAP
+de \textbf{0,7990}, contre 0,7732 pour la forme seule et 0,5496 pour le
+squelette seul. Le système, léger et interprétable, est entièrement
+reproductible.
+\end{abstractbox}
+
+\vspace{1cm}
 \tableofcontents
+\clearpage
+
 \chapter{Introduction}
 \input{sections/introduction}
+
 \chapter{Jeu de données}
 \input{sections/dataset}
+
 \chapter{Prétraitement}
 \input{sections/preprocessing}
-\chapter{Descripteurs}
+
+\chapter{Descripteurs de caractéristiques}
 \input{sections/descriptors}
-\chapter{Recherche par similarité}
+
+\chapter{Moteur de recherche par similarité}
 \input{sections/retrieval}
+
 \chapter{Protocole d'évaluation}
 \input{sections/evaluation}
-\chapter{Résultats}
+
+\chapter{Résultats quantitatifs}
 \input{sections/results}
+
 \chapter{Analyse qualitative}
 \input{sections/qualitative}
+
 \chapter{Discussion et limites}
 \input{sections/discussion}
-\chapter{Conclusion}
+
+\chapter{Conclusion et perspectives}
 \input{sections/conclusion}
+
 \begin{thebibliography}{9}
-\bibitem{hu} M.~K. Hu, \emph{Visual pattern recognition by moment invariants}, 1962.
-\bibitem{zhangsuen} C.~Y. Zhang, A.~Suen, \emph{A fast parallel algorithm for thinning digital patterns}, 1984.
-\bibitem{skimage} van der Walt et al., \emph{scikit-image}, JOSS 2014.
-\bibitem{opencv} Bradski, \emph{The OpenCV Library}, Dr. Dobb's 2000.
-\bibitem{smeulders} Smeulders et al., \emph{Content-based image retrieval at the end of the early years}, IEEE TPAMI 2000.
+\bibitem{hu} M.~K. Hu, \emph{Visual pattern recognition by moment invariants}, IRE Transactions on Information Theory, 1962.
+\bibitem{zhangsuen} C.~Y. Zhang et A.~Suen, \emph{A fast parallel algorithm for thinning digital patterns}, Communications of the ACM, 1984.
+\bibitem{opencv} G. Bradski, \emph{The OpenCV Library}, Dr. Dobb's Journal, 2000.
+\bibitem{smeulders} A.~W.~M. Smeulders et al., \emph{Content-based image retrieval at the end of the early years}, IEEE Transactions on Pattern Analysis and Machine Intelligence, 22(12), 2000.
+\bibitem{mingqiang} Y. Mingqiang, K. Kidiyo et E. H. Rosin, \emph{A comparative study of Fourier descriptors applied to planar shape recognition}, Pattern Recognition, 2008.
 \end{thebibliography}
+
 \end{document}

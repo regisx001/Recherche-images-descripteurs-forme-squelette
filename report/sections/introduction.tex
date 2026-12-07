@@ -1,21 +1,19 @@
-\section{Contexte et objectif}
-La recherche d'images par le contenu (Content-Based Image Retrieval)
-vise à retrouver, à partir d'une image requête, les images les plus
-similaires d'une base, sans annotation manuelle. Ce devoir se restreint
-délibérément aux descripteurs géométriques explicites de la forme et de
-son squelette : aucun réseau de neurones, descripteur appris ou embedding
-visuel n'est utilisé, afin que chaque composante du système soit
-interprétable et justifiable mathématiquement.
+\section{Contexte}
+La recherche d'images par le contenu (\emph{Content-Based Image Retrieval}, CBIR) vise à retrouver, à partir d'une image requête, les images les plus similaires dans une base documentaire, sans recourir à des annotations textuelles manuelles. Les systèmes modernes s'appuient massivement sur des réseaux de neurones profonds ; cette approche, bien que performante, produit des représentations difficilement interprétables.
+
+\section{Objectif du travail}
+Ce devoir se restreint délibérément aux \textbf{descripteurs géométriques explicites} de la forme et de son squelette. Aucun réseau de neurones, descripteur appris ou \emph{embedding} visuel n'est utilisé : chaque composante du système doit être interprétable et justifiable mathématiquement. L'objectif est double :
+\begin{enumerate}
+\item construire un système CBIR fonctionnel fondé exclusivement sur la géométrie des silhouettes ;
+\item évaluer rigoureusement quelle famille de descripteurs — contour ou squelette — discrimine le mieux les catégories du corpus.
+\end{enumerate}
 
 \section{Problématique}
-Quelles représentations géométriques permettent de discriminer au mieux
-dix catégories de silhouettes, et l'information topologique du squelette
-apporte-t-elle un gain réel par rapport aux seuls descripteurs de contour ?
+Quelles représentations géométriques permettent de discriminer au mieux dix catégories de silhouettes binaires, et l'information topologique véhiculée par le squelette apporte-t-elle un gain réel et mesurable par rapport aux seuls descripteurs de forme et de contour ?
 
 \section{Contributions}
-\begin{itemize}[nosep]
-\item un pipeline complet et reproductible : prétraitement, extraction,
-  indexation, recherche et évaluation ;
-\item trois vecteurs de caractéristiques comparés sur le même protocole ;
-\item une évaluation quantitative (P@K, R@K, F1@K, mAP) et qualitative.
+\begin{itemize}
+\item un pipeline complet et reproductible couvrant l'ensemble de la chaîne CBIR : prétraitement, extraction de caractéristiques, indexation, recherche et évaluation ;
+\item trois vecteurs de caractéristiques (forme, squelette, fusion) comparés selon un protocole identique ;
+\item une évaluation à la fois quantitative (P@K, R@K, F1@K, mAP) et qualitative (planches de requêtes).
 \end{itemize}

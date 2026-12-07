@@ -1,18 +1,17 @@
 \section{Opérations appliquées}
-\begin{enumerate}[nosep]
-\item conversion en niveaux de gris puis seuillage à 128 ;
-\item détection de la polarité du fond par la majorité des pixels de la
-  bordure de l'image, puis inversion éventuelle pour obtenir une forme
-  blanche sur fond noir ;
-\item recadrage sur le premier plan avec une marge de 8 pixels.
+Afin de garantir que les descripteurs extraits reflètent uniquement la géométrie intrinsèque des formes — et non des artefacts d'acquisition — trois opérations de prétraitement sont appliquées systématiquement à chaque image :
+
+\begin{enumerate}
+\item \textbf{Conversion en niveaux de gris} suivie d'un \textbf{seuillage à 128} : les pixels de valeur $\geq 128$ sont considérés comme clairs, les autres comme sombres.
+\item \textbf{Détection automatique de la polarité du fond} : la majorité des pixels situés sur la bordure de l'image détermine si le fond est clair ou sombre ; le masque est inversé si nécessaire pour obtenir une forme \emph{blanche sur fond noir}.
+\item \textbf{Recadrage sur le premier plan} avec une marge uniforme de 8 pixels, afin d'éliminer les translations parasites sans altérer la forme.
 \end{enumerate}
 
 \section{Justification}
-Le seuillage est suffisant car les images sont strictement binaires. Aucun
-redimensionnement ni rotation n'est appliqué : tous les descripteurs
-utilisés dépendent de la géométrie, qu'il ne faut pas déformer. Le
-recadrage supprime les translations parasites sans toucher à la forme.
+Le seuillage à 128 est suffisant car les images du corpus sont strictement binaires (niveaux 0/255). Aucun redimensionnement, aucune rotation ni aucun lissage n'est appliqué : tous les descripteurs retenus dépendent directement de la géométrie des formes (aire, périmètre, moments, topologie du squelette), qu'il convient de ne pas déformer. Le recadrage, lui, supprime les degrés de liberté liés à la position absolue de la silhouette dans l'image, ce qui est essentiel pour la comparaison par descripteurs globaux.
 
 \begin{figure}[H]\centering
 \includegraphics[width=0.95\textwidth]{../results/plots/preprocessing.png}
-\caption{Avant/après prétraitement.}\end{figure}
+\caption{Illustration du prétraitement sur quatre exemples : image brute (haut) et masque binaire recadré (bas).}
+\label{fig:preproc}
+\end{figure}

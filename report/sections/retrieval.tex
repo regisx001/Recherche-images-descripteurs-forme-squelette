@@ -1,17 +1,17 @@
-\section{Moteur de recherche}
-Pour une image requête $q$ et une représentation $r\in\{A,B,C\}$, on
-calcule la distance entre le vecteur de $q$ et chaque vecteur indexé, puis
-on retourne les $k$ plus proches voisins, la requête étant exclue de ses
-propres résultats.
+\section{Principe de la recherche}
+Pour une image requête $q$ et une représentation choisie $r \in \{A, B, C\}$, le moteur calcule la distance entre le vecteur de caractéristiques de $q$ et celui de chaque image indexée, puis retourne les $k$ plus proches voisins. La requête est systématiquement exclue de ses propres résultats.
 
 \section{Distances étudiées}
-\begin{itemize}[nosep]
-\item distance euclidienne : $d(q,x)=\|q-x\|_2$ ;
-\item distance de Manhattan : $d(q,x)=\|q-x\|_1$.
+Deux distances sur les vecteurs standardisés sont comparées :
+\begin{itemize}
+\item \textbf{Distance euclidienne} : $d(q,x) = \lVert q - x \rVert_2 = \sqrt{\sum_i (q_i - x_i)^2}$ ;
+\item \textbf{Distance de Manhattan} : $d(q,x) = \lVert q - x \rVert_1 = \sum_i |q_i - x_i|$.
 \end{itemize}
+La distance de Manhattan est moins sensible aux valeurs aberrantes que la distance euclidienne, ce qui peut se révéler avantageux lorsque certains descripteurs présentent des distributions asymétriques.
 
-\section{Interface}
+\section{Interface en ligne de commande}
+Le système s'utilise depuis le terminal :
 \begin{verbatim}
 python -m src.search apple-1.jpg --rep C --metric manhattan -k 5
 \end{verbatim}
-affiche le classement des images retrouvées avec leur distance.
+Cette commande affiche le classement des cinq images les plus proches de la requête, avec leur distance au vecteur requête. Les options \texttt{--rep} (A, B ou C) et \texttt{--metric} (euclidean ou manhattan) permettent de choisir la représentation et la distance.

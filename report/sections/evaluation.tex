@@ -1,14 +1,14 @@
-\section{Métriques}
-Pour chaque requête et chaque couple (représentation, distance), avec
-$K\in\{5,10,15\}$ :
-\begin{itemize}[nosep]
-\item Precision@K = $\frac{\text{hits@K}}{K}$ ;
-\item Recall@K = $\frac{\text{hits@K}}{\text{total pertinents}}$ ;
-\item F1@K = $\frac{2\,\text{hits@K}}{K+\text{total pertinents}}$ ;
-\item mAP = moyenne des précisions moyennes sur le classement complet.
+\section{Métriques d'évaluation}
+Pour chaque requête et chaque combinaison (représentation, distance), avec $K \in \{5, 10, 15\}$, quatre métriques sont calculées :
+
+\begin{itemize}
+\item \textbf{Précision à K} : $\mathrm{P@K} = \dfrac{\text{hits@K}}{K}$, où \emph{hits@K} est le nombre de résultats pertinents parmi les K premiers ;
+\item \textbf{Rappel à K} : $\mathrm{R@K} = \dfrac{\text{hits@K}}{\text{total de pertinents pour la requête}}$ ;
+\item \textbf{F1 à K} : $\mathrm{F1@K} = \dfrac{2 \times \text{hits@K}}{K + \text{total de pertinents}}$, moyenne harmonique de P@K et R@K ;
+\item \textbf{mAP} (\emph{mean Average Precision}) : moyenne des précisions moyennes (AP) de chaque requête, l'AP étant la moyenne des précisions aux rangs de chaque document pertinent dans le classement complet.
 \end{itemize}
 
-\section{Protocole}
-Recherche exhaustive : chacune des 180 images sert de requête. Le singleton
-\texttt{car} (aucun voisin pertinent) est exclu des moyennes, d'où 179
-requêtes retenues. Les moyennes sont arithmétiques.
+La mAP est retenue comme métrique principale car elle évalue l'ensemble du classement et non un simple cutoff, ce qui la rend plus robuste pour comparer des systèmes.
+
+\section{Protocole expérimental}
+La recherche est \textbf{exhaustive} : chacune des 180 images du corpus sert à son tour de requête (\emph{leave-one-out}). La catégorie singleton \texttt{car} (1 image, donc aucun voisin pertinent) est exclue des moyennes, ce qui laisse \textbf{179 requêtes exploitables}. Toutes les moyennes sont arithmétiques. Les résultats détaillés pour l'ensemble des cutoffs sont consignés dans \texttt{results/evaluation.csv}.

@@ -1,41 +1,57 @@
-\section{Résultats quantitatifs}
-\begin{table}[H]\centering
-\begin{tabular}{llcccc}
-\toprule
-Distance & Vecteur & $K$ & P@K & R@K & F1@K \\
-\midrule
-manhattan & C & 5  & 0.8860 & 0.2345 & 0.3708 \\
-manhattan & A & 5  & 0.8626 & 0.2282 & 0.3609 \\
-manhattan & B & 5  & 0.6726 & 0.1779 & 0.2814 \\
-euclidean & C & 5  & 0.8503 & 0.2250 & 0.3559 \\
-euclidean & A & 5  & 0.8436 & 0.2233 & 0.3530 \\
-euclidean & B & 5  & 0.6693 & 0.1770 & 0.2800 \\
-\bottomrule
-\end{tabular}
-\caption{P@K, R@K, F1@K à K=5 (n=179 requêtes).}\end{table}
+\section{Résultats à K = 5}
 
 \begin{table}[H]\centering
-\begin{tabular}{llc}
+\caption{Précision, rappel et F1 à $K=5$ pour les six configurations (179 requêtes). Les meilleures valeurs par métrique figurent en gras.}
+\label{tab:prf}
+\begin{tabular}{lcccc}
 \toprule
-Distance & Vecteur & mAP \\
+\textbf{Distance} & \textbf{Vecteur} & \textbf{P@5} & \textbf{R@5} & \textbf{F1@5} \\
 \midrule
-manhattan & C & \textbf{0.7990} \\
-manhattan & A & 0.7732 \\
-manhattan & B & 0.5496 \\
-euclidean & C & 0.7552 \\
-euclidean & A & 0.7370 \\
-euclidean & B & 0.5372 \\
+Manhattan & C (fusion)  & \textbf{0,8860} & \textbf{0,2345} & \textbf{0,3708} \\
+Manhattan & A (forme)   & 0,8626 & 0,2282 & 0,3609 \\
+Manhattan & B (squelette) & 0,6726 & 0,1779 & 0,2814 \\
+Euclidienne & C (fusion)  & 0,8503 & 0,2250 & 0,3559 \\
+Euclidienne & A (forme)   & 0,8436 & 0,2233 & 0,3530 \\
+Euclidienne & B (squelette) & 0,6693 & 0,1770 & 0,2800 \\
 \bottomrule
 \end{tabular}
-\caption{mAP par représentation et distance.}\end{table}
+\end{table}
+
+\section{mAP par configuration}
+
+\begin{table}[H]\centering
+\caption{mAP pour chaque combinaison représentation $\times$ distance.}
+\label{tab:map}
+\begin{tabular}{lcc}
+\toprule
+\textbf{Distance} & \textbf{Vecteur} & \textbf{mAP} \\
+\midrule
+Manhattan & C (fusion)    & \textbf{0,7990} \\
+Manhattan & A (forme)     & 0,7732 \\
+Manhattan & B (squelette) & 0,5496 \\
+Euclidienne & C (fusion)  & 0,7552 \\
+Euclidienne & A (forme)   & 0,7370 \\
+Euclidienne & B (squelette) & 0,5372 \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \begin{figure}[H]\centering
 \includegraphics[width=\textwidth]{../results/plots/evaluation.png}
-\caption{Évolution des métriques selon K.}\end{figure}
+\caption{Évolution de la précision, du rappel, du F1 et de la mAP en fonction du cutoff $K$, pour chaque combinaison représentation $\times$ distance.}
+\label{fig:eval}
+\end{figure}
 
 \begin{figure}[H]\centering
-\includegraphics[width=0.7\textwidth]{../results/plots/map_bars.png}
-\caption{mAP par configuration.}\end{figure}
+\includegraphics[width=0.65\textwidth]{../results/plots/map_bars.png}
+\caption{mAP par configuration (représentation $\times$ distance). La fusion C domine systématiquement.}
+\label{fig:mapbars}
+\end{figure}
 
-Les tendances sont identiques à $K=10$ et $K=15$ (voir
-\texttt{results/evaluation.csv}).
+\section{Observations}
+\begin{enumerate}
+\item \textbf{La fusion C domine systématiquement} : quelle que soit la distance, la concaténation A+B obtient la meilleure mAP et la meilleure P@5.
+\item \textbf{Manhattan > euclidienne} : pour chaque représentation, la distance de Manhattan améliore la mAP d'environ 3 points, ce qui confirme sa robustesse aux distributions asymétriques des descripteurs.
+\item \textbf{Le contour domine le squelette} : le vecteur A seul (mAP 0,7732) surpasse largement le vecteur B seul (mAP 0,5496), avec un écart d'environ 22 points.
+\item Les tendances observées à $K=5$ se confirment à $K=10$ et $K=15$ (voir \texttt{results/evaluation.csv}).
+\end{enumerate}

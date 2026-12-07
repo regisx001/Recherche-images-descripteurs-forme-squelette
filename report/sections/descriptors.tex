@@ -1,30 +1,28 @@
-\section{Descripteurs de forme et de contour (vecteur A, 10 valeurs)}
-Soit $S$ l'aire du premier plan, $P$ son périmètre (comptage des côtés de
-pixels adjacents au fond) et $B$ l'aire de la boîte englobante.
-\begin{itemize}[nosep]
-\item rapport d'aire $S/B$ ;
-\item périmètre normalisé $P/\sqrt{S}$ ;
-\item circularité $4\pi S/P^2$ ;
-\item les sept moments invariants de Hu, compressés par
-  $\mathrm{sign}(h)\log_{10}(1+|h|/10^{-16})$ avant standardisation.
-\end{itemize}
+\section{Descripteurs de forme et de contour — vecteur A (10 dimensions)}
+Soit $S$ l'aire du premier plan (nombre de pixels), $P$ son périmètre (comptage des transitions entre pixels de premier plan et de fond, horizontalement et verticalement) et $B$ l'aire de la boîte englobante. Le vecteur A comporte dix descripteurs :
 
-\section{Descripteurs de squelette (vecteur B, 4 valeurs)}
-Après amincissement de Zhang--Suen, le squelette est modélisé par un graphe
-de pixels pondéré par la distance euclidienne. On en extrait :
-\begin{itemize}[nosep]
-\item la longueur totale (somme des arêtes, chaque arête comptée une fois) ;
-\item le nombre de points terminaux (degré 1) ;
-\item le nombre de jonctions (pixels de degré $\geq 3$ regroupés spatialement) ;
-\item la longueur moyenne des branches (chemins maximaux entre terminaux et
-  jonctions).
-\end{itemize}
+\begin{enumerate}
+\item \textbf{Rapport d'aire} $S / B$ : mesure le taux de remplissage de la boîte englobante (1 pour un rectangle plein) ;
+\item \textbf{Périmètre normalisé} $P / \sqrt{S}$ : invariant par changement d'échelle, minimal pour un disque ;
+\item \textbf{Circularité} $C = 4\pi S / P^2$ : vaut 1 pour un cercle parfait, décroît avec l'irrégularité du contour ;
+\item \textbf{Les sept moments invariants de Hu} $h_1,\dots,h_7$, invariants par translation, changement d'échelle et rotation, compressés par la transformation $\mathrm{sign}(h)\log_{10}\!\bigl(1 + |h|/10^{-16}\bigr)$ afin de réduire leur plage dynamique avant standardisation.
+\end{enumerate}
+
+\section{Descripteurs de squelette — vecteur B (4 dimensions)}
+Après un \textbf{amincissement de Zhang--Suen} (\cite{zhangsuen}), le squelette est modélisé comme un graphe non orienté de pixels pondéré par la distance euclidienne entre voisins 8-connexes. Quatre statistiques topologiques en sont extraites :
+
+\begin{enumerate}
+\item \textbf{Longueur totale} : somme des poids des arêtes, chaque arête étant comptée une seule fois ;
+\item \textbf{Nombre de points terminaux} : pixels de degré 1 dans le graphe ;
+\item \textbf{Nombre de jonctions} : pixels de degré $\geq 3$, regroupés en nœuds lorsqu'ils sont spatialement adjacents ;
+\item \textbf{Longueur moyenne des branches} : moyenne des longueurs des chemins maximaux reliant deux nœuds (terminaux ou jonctions) en passant exclusivement par des pixels de degré 2.
+\end{enumerate}
 
 \begin{figure}[H]\centering
 \includegraphics[width=0.95\textwidth]{../results/plots/skeletons.png}
-\caption{Silhouettes et squelettes extraits.}\end{figure}
+\caption{Silhouettes (haut) et squelettes extraits par amincissement de Zhang--Suen (bas), superposés en couleur.}
+\label{fig:skel}
+\end{figure}
 
-\section{Fusion (vecteur C)}
-Concaténation de A et B après standardisation (z-score) de chaque bloc sur
-l'ensemble du corpus ; les paramètres de standardisation sont sauvegardés
-avec l'index pour projeter toute requête externe de la même manière.
+\section{Fusion — vecteur C (14 dimensions)}
+Le vecteur C est la concaténation des vecteurs A et B. Chaque bloc est standardisé indépendamment par un z-score calculé sur l'ensemble des 180 images du corpus ; les moyennes et écarts-types sont sauvegardés avec l'index afin que toute requête externe soit projetée avec exactement la même transformation.

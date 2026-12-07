@@ -1,15 +1,16 @@
-\section{Apport du squelette}
-La concaténation C améliore systématiquement la forme seule (mAP 0.7990 contre
-0.7732 en Manhattan), mais le gain provient presque entièrement du bloc A :
-le squelette seul est nettement moins discriminant sur ce corpus, car quatre
-statistiques scalaires ne capturent pas la disposition spatiale des branches.
+\section{Apport réel du squelette}
+\label{sec:discussion}
+La concaténation C améliore systématiquement la forme seule (mAP 0,7990 contre 0,7732 en Manhattan, soit un gain d'environ 2,6 points). Toutefois, ce gain provient presque entièrement du bloc A : le squelette seul (vecteur B, mAP 0,5496) est nettement moins discriminant sur ce corpus. Quatre statistiques scalaires — longueur, extrémités, jonctions, branche moyenne — ne capturent en effet pas la \emph{disposition spatiale} des branches, qui constitue pourtant l'essentiel de l'information topologique.
 
-\section{Redondance du bloc de forme}
-Circularité et périmètre normalisé sont liés algébriquement
-($C=4\pi/P_n^2$) ; une étude d'ablation pourrait retirer l'une des deux
-coordonnées.
+\section{Redondance dans le bloc de forme}
+La circularité $C$ et le périmètre normalisé $P_n$ sont liés algébriquement ($C = 4\pi / P_n^2$) : ils véhiculent donc une information redondante. Une étude d'ablation consistant à retirer l'une des deux coordonnées pourrait alléger le vecteur A sans perte de performance significative.
 
-\section{Limites du protocole}
-La pertinence par préfixe ne juge pas la ressemblance entre catégories
-voisines, et la standardisation est estimée sur les 180 images, requêtes
-comprises : les résultats ne décrivent donc que ce corpus.
+\section{Limites du protocole expérimental}
+\begin{itemize}
+\item \textbf{Vérité terrain rigide} : la pertinence par préfixe ne juge pas la ressemblance entre catégories voisines (une cloche et une pomme peuvent être géométriquement proches sans être considérées comme pertinentes) ;
+\item \textbf{Standardisation sur le corpus entier} : les moyennes et écarts-types sont estimés sur les 180 images, requêtes comprises ; les résultats ne décrivent donc que ce corpus et ne présagent pas d'un transfert à un domaine disjoint ;
+\item \textbf{Corpus de taille modeste} : 180 images, dont une catégorie singleton, limitent la robustesse statistique des moyennes.
+\end{itemize}
+
+\section{Pistes d'amélioration}
+Enrichir le vecteur de squelette par des descripteurs de forme du graphe (degré moyen, distribution des longueurs de branches, nombre de cycles) ; réaliser une ablation systématique des descripteurs ; constituer une vérité terrain visuelle indépendante par annotation humaine.

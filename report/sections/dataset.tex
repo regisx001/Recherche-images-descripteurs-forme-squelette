@@ -1,16 +1,32 @@
-\section{Description}
-Le corpus \texttt{Formes/} contient 180 images JPEG binaires (niveaux de
-255 0/255 stricts), de dimensions homogènes, représentant dix catégories
-de silhouettes : \texttt{apple}, \texttt{bat}, \texttt{bell}, \texttt{bird},
-\texttt{camel} (19 images), \texttt{car} (1 image), \texttt{carriage},
-\texttt{children}, \texttt{chopper}, \texttt{classic} (20 images chacune).
-La catégorie est déduite du préfixe du nom de fichier.
+\section{Description du corpus}
+Le corpus \texttt{Formes/} fourni en annexe du devoir contient \textbf{180 images JPEG binaires} (niveaux de gris stricts 0/255), représentant dix catégories de silhouettes :
+
+\begin{center}
+\begin{tabular}{lcc}
+\toprule
+\textbf{Catégorie} & \textbf{Nombre d'images} & \textbf{Préfixe} \\
+\midrule
+Pomme        & 20 & \texttt{apple}    \\
+Chauve-souris & 20 & \texttt{bat}     \\
+Cloche       & 20 & \texttt{bell}     \\
+Oiseau       & 20 & \texttt{bird}     \\
+Chameau      & 19 & \texttt{camel}    \\
+Voiture      &  1 & \texttt{car}      \\
+Carrosse     & 20 & \texttt{carriage} \\
+Enfants      & 20 & \texttt{children} \\
+Hélicoptère  & 20 & \texttt{chopper}  \\
+Voiture classique & 20 & \texttt{classic} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+La catégorie de chaque image est déduite du préfixe de son nom de fichier.
 
 \begin{figure}[H]\centering
-\includegraphics[width=0.9\textwidth]{../results/plots/dataset_mosaic.png}
-\caption{Échantillon du corpus.}\end{figure}
+\includegraphics[width=0.88\textwidth]{../results/plots/dataset_mosaic.png}
+\caption{Échantillon représentatif du corpus \texttt{Formes} (20 images parmi 180, réparties sur les 10 catégories).}
+\label{fig:mosaic}
+\end{figure}
 
 \section{Choix de la vérité terrain}
-Faute d'annotations fournies, la pertinence est définie par le préfixe :
-deux images sont pertinentes si elles partagent la même catégorie. Cette
-règle est reproductible mais rigide (voir discussion, chapitre~9).
+Faute d'annotations sémantiques fournies avec le corpus, la pertinence est définie de manière opérationnelle : deux images sont considérées comme pertinentes l'une par rapport à l'autre si et seulement si elles partagent la même catégorie (même préfixe de fichier). Cette règle, bien que rigide — elle ne capture pas les ressemblances inter-catégories — présente l'avantage d'être parfaitement reproductible et objective. Ses limites sont discutées au \cref{sec:discussion}.
