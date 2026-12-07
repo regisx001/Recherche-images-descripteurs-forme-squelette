@@ -1,0 +1,60 @@
+\documentclass[12pt,a4paper]{report}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[french]{babel}
+\usepackage{geometry}
+\geometry{margin=2.5cm}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath,amssymb}
+\usepackage{hyperref}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{enumitem}
+\title{Système de recherche d'images basé sur les descripteurs de forme et de squelette}
+\author{Devoir individuel — M'hamed AIT KBIR}
+\date{\today}
+\begin{document}
+\maketitle
+\begin{abstract}
+Sur un corpus fixe de 180 silhouettes binaires réparties en dix catégories,
+ce rapport mesure l'apport des descripteurs de squelette à la recherche
+d'images par le contenu, géométrique. Trois représentations sont
+comparées : les descripteurs de forme et de contour (vecteur A, 10 dimensions),
+les statistiques de squelette (vecteur B, 4 dimensions) et leur concaténation
+standardisée (vecteur C, 14 dimensions). La pertinence est définie par le
+préfixe des fichiers ; 179 requêtes possèdent au moins un voisin pertinent.
+Avec la distance de Manhattan, la fusion atteint une précision à cinq
+résultats de $0{,}8860$ et une mAP de $0{,}7990$, contre $0{,}7732$ pour la
+forme seule et $0{,}5496$ pour le squelette seul. Le code est documenté, testé
+et reproductible.
+\end{abstract}
+\tableofcontents
+\chapter{Introduction}
+\input{sections/introduction}
+\chapter{Jeu de données}
+\input{sections/dataset}
+\chapter{Prétraitement}
+\input{sections/preprocessing}
+\chapter{Descripteurs}
+\input{sections/descriptors}
+\chapter{Recherche par similarité}
+\input{sections/retrieval}
+\chapter{Protocole d'évaluation}
+\input{sections/evaluation}
+\chapter{Résultats}
+\input{sections/results}
+\chapter{Analyse qualitative}
+\input{sections/qualitative}
+\chapter{Discussion et limites}
+\input{sections/discussion}
+\chapter{Conclusion}
+\input{sections/conclusion}
+\begin{thebibliography}{9}
+\bibitem{hu} M.~K. Hu, \emph{Visual pattern recognition by moment invariants}, 1962.
+\bibitem{zhangsuen} C.~Y. Zhang, A.~Suen, \emph{A fast parallel algorithm for thinning digital patterns}, 1984.
+\bibitem{skimage} van der Walt et al., \emph{scikit-image}, JOSS 2014.
+\bibitem{opencv} Bradski, \emph{The OpenCV Library}, Dr. Dobb's 2000.
+\bibitem{smeulders} Smeulders et al., \emph{Content-based image retrieval at the end of the early years}, IEEE TPAMI 2000.
+\end{thebibliography}
+\end{document}

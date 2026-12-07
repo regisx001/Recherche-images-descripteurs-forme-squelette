@@ -1,0 +1,23 @@
+# Python caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Local Web application
+/app/
+
+# LaTeX build intermediates
+/experimental/report/*.aux
+/experimental/report/*.bbl
+/experimental/report/*.blg
+/experimental/report/*.fdb_latexmk
+/experimental/report/*.fls
+/experimental/report/*.log
+/experimental/report/*.out
+/experimental/report/*.synctex.gz
+/experimental/report/*.toc
+
+# Local virtualenv
+.venv/

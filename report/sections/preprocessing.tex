@@ -1,0 +1,18 @@
+\section{Opérations appliquées}
+\begin{enumerate}[nosep]
+\item conversion en niveaux de gris puis seuillage à 128 ;
+\item détection de la polarité du fond par la majorité des pixels de la
+  bordure de l'image, puis inversion éventuelle pour obtenir une forme
+  blanche sur fond noir ;
+\item recadrage sur le premier plan avec une marge de 8 pixels.
+\end{enumerate}
+
+\section{Justification}
+Le seuillage est suffisant car les images sont strictement binaires. Aucun
+redimensionnement ni rotation n'est appliqué : tous les descripteurs
+utilisés dépendent de la géométrie, qu'il ne faut pas déformer. Le
+recadrage supprime les translations parasites sans toucher à la forme.
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.95\textwidth]{../results/plots/preprocessing.png}
+\caption{Avant/après prétraitement.}\end{figure}

@@ -1,0 +1,21 @@
+\section{Contexte et objectif}
+La recherche d'images par le contenu (Content-Based Image Retrieval)
+vise à retrouver, à partir d'une image requête, les images les plus
+similaires d'une base, sans annotation manuelle. Ce devoir se restreint
+délibérément aux descripteurs géométriques explicites de la forme et de
+son squelette : aucun réseau de neurones, descripteur appris ou embedding
+visuel n'est utilisé, afin que chaque composante du système soit
+interprétable et justifiable mathématiquement.
+
+\section{Problématique}
+Quelles représentations géométriques permettent de discriminer au mieux
+dix catégories de silhouettes, et l'information topologique du squelette
+apporte-t-elle un gain réel par rapport aux seuls descripteurs de contour ?
+
+\section{Contributions}
+\begin{itemize}[nosep]
+\item un pipeline complet et reproductible : prétraitement, extraction,
+  indexation, recherche et évaluation ;
+\item trois vecteurs de caractéristiques comparés sur le même protocole ;
+\item une évaluation quantitative (P@K, R@K, F1@K, mAP) et qualitative.
+\end{itemize}

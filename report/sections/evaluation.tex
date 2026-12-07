@@ -1,0 +1,14 @@
+\section{Métriques}
+Pour chaque requête et chaque couple (représentation, distance), avec
+$K\in\{5,10,15\}$ :
+\begin{itemize}[nosep]
+\item Precision@K = $\frac{\text{hits@K}}{K}$ ;
+\item Recall@K = $\frac{\text{hits@K}}{\text{total pertinents}}$ ;
+\item F1@K = $\frac{2\,\text{hits@K}}{K+\text{total pertinents}}$ ;
+\item mAP = moyenne des précisions moyennes sur le classement complet.
+\end{itemize}
+
+\section{Protocole}
+Recherche exhaustive : chacune des 180 images sert de requête. Le singleton
+\texttt{car} (aucun voisin pertinent) est exclu des moyennes, d'où 179
+requêtes retenues. Les moyennes sont arithmétiques.

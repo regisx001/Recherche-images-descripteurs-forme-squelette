@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Système de recherche d'images basé sur les descripteurs de forme et de squelette</title>
+<style>
+@page { size: A4; margin: 2.5cm; @bottom-center { content: counter(page); } }
+body { font-family: "DejaVu Serif", serif; font-size: 11pt; line-height: 1.45; color: #111; }
+h1 { font-size: 20pt; text-align: center; margin-top: 3cm; }
+h1.sub { font-size: 13pt; margin-top: 0.4cm; }
+h2 { font-size: 14pt; border-bottom: 1px solid #999; padding-bottom: 2px; margin-top: 1.1em; page-break-after: avoid; }
+h3 { font-size: 12pt; margin-top: 0.9em; page-break-after: avoid; }
+p { text-align: justify; }
+.abstract { border: 1px solid #bbb; padding: 0.6em 1em; background: #f7f7f7; font-size: 10pt; }
+table { border-collapse: collapse; margin: 1em auto; font-size: 10pt; }
+th, td { border: 1px solid #888; padding: 3px 10px; text-align: center; }
+th { background: #e8e8e8; }
+img { max-width: 100%; display: block; margin: 0.8em auto; }
+.figcap { text-align: center; font-size: 9.5pt; color: #444; margin-bottom: 1em; }
+code, pre { font-family: "DejaVu Sans Mono", monospace; font-size: 9pt; background: #f2f2f2; }
+pre { padding: 0.6em; border: 1px solid #ddd; }
+ul, ol { margin: 0.4em 0 0.8em 1.4em; }
+.toc { line-height: 1.8; }
+.pagebreak { page-break-before: always; }
+</style>
+</head>
+<body>
+
+<h1>Système de recherche d'images basé sur les descripteurs<br>de forme et de squelette</h1>
+<h1 class="sub">Devoir individuel — M'hamed AIT KBIR</h1>
+
+<div class="abstract">
+<b>Résumé.</b> Sur un corpus fixe de 180 silhouettes binaires réparties en dix
+catégories, ce rapport mesure l'apport des descripteurs de squelette à la
+recherche d'images par le contenu, géométrique. Trois représentations
+sont comparées : les descripteurs de forme et de contour (vecteur A, 10
+dimensions), les statistiques de squelette (vecteur B, 4 dimensions) et leur
+concaténation standardisée (vecteur C, 14 dimensions). La pertinence est
+définie par le préfixe des fichiers ; 179 requêtes possèdent au moins un voisin
+pertinent. Avec la distance de Manhattan, la fusion atteint une précision à
+cinq résultats de 0,8860 et une mAP de 0,7990, contre 0,7732 pour la forme
+seule et 0,5496 pour le squelette seul.
+</div>
+
+<h2>Table des matières</h2>
+<div class="toc">
+1. Introduction<br>
+2. Jeu de données<br>
+3. Prétraitement<br>
+4. Descripteurs<br>
+5. Recherche par similarité<br>
+6. Protocole d'évaluation<br>
+7. Résultats<br>
+8. Analyse qualitative<br>
+9. Discussion et limites<br>
+10. Conclusion
+</div>
+
+<div class="pagebreak"></div>
+<h2>1. Introduction</h2>
+<h3>Contexte et objectif</h3>
+<p>La recherche d'images par le contenu (Content-Based Image Retrieval)
+vise à retrouver, à partir d'une image requête, les images les plus similaires
+d'une base, sans annotation manuelle. Ce devoir se restreint délibérément aux
+descripteurs géométriques explicites de la forme et de son squelette : aucun
+réseau de neurones, descripteur appris ou embedding visuel n'est utilisé, afin
+que chaque composante du système soit interprétable et justifiable
+mathématiquement.</p>
+<h3>Problématique</h3>
+<p>Quelles représentations géométriques permettent de discriminer au mieux dix
+catégories de silhouettes, et l'information topologique du squelette
+apporte-t-elle un gain réel par rapport aux seuls descripteurs de contour ?</p>
+<h3>Contributions</h3>
+<ul>
+<li>un pipeline complet et reproductible : prétraitement, extraction, indexation, recherche et évaluation ;</li>
+<li>trois vecteurs de caractéristiques comparés sur le même protocole ;</li>
+<li>une évaluation quantitative (P@K, R@K, F1@K, mAP) et qualitative.</li>
+</ul>
+
+<h2>2. Jeu de données</h2>
+<h3>Description</h3>
+<p>Le corpus <code>Formes/</code> contient 180 images JPEG binaires (niveaux de gris
+strictement 0/255), de dimensions homogènes, représentant dix catégories de
+silhouettes : <code>apple</code>, <code>bat</code>, <code>bell</code>, <code>bird</code>,
+<code>camel</code> (19 images), <code>car</code> (1 image), <code>carriage</code>,
+<code>children</code>, <code>chopper</code>, <code>classic</code> (20 images chacune).
+La catégorie est déduite du préfixe du nom de fichier.</p>
+<img src="../results/plots/dataset_mosaic.png" alt="mosaic">
+<p class="figcap">Figure 1 — Échantillon du corpus (180 images, 10 catégories).</p>
+<h3>Choix de la vérité terrain</h3>
+<p>Faute d'annotations fournies, la pertinence est définie par le préfixe : deux
+images sont pertinentes si elles partagent la même catégorie. Cette règle est
+reproductible mais rigide (voir discussion, chapitre 9).</p>
+
+<div class="pagebreak"></div>
+<h2>3. Prétraitement</h2>
+<h3>Opérations appliquées</h3>
+<ol>
+<li>conversion en niveaux de gris puis seuillage à 128 ;</li>
+<li>détection de la polarité du fond par la majorité des pixels de la bordure de l'image, puis inversion éventuelle pour obtenir une forme blanche sur fond noir ;</li>
+<li>recadrage sur le premier plan avec une marge de 8 pixels.</li>
+</ol>
+<h3>Justification</h3>
+<p>Le seuillage est suffisant car les images sont strictement binaires. Aucun
+redimensionnement ni rotation n'est appliqué : tous les descripteurs utilisés
+dépendent de la géométrie, qu'il ne faut pas déformer. Le recadrage supprime
+les translations parasites sans toucher à la forme.</p>
+<img src="../results/plots/preprocessing.png" alt="preprocessing">
+<p class="figcap">Figure 2 — Avant/après prétraitement (seuil 128, polarité auto, recadrage).</p>
+
+<h2>4. Descripteurs</h2>
+<h3>Descripteurs de forme et de contour (vecteur A, 10 valeurs)</h3>
+<p>Soit S l'aire du premier plan, P son périmètre (comptage des côtés de pixels
+adjacents au fond) et B l'aire de la boîte englobante :</p>
+<ul>
+<li>rapport d'aire S/B ;</li>
+<li>périmètre normalisé P/√S ;</li>
+<li>circularité 4πS/P² ;</li>
+<li>les sept moments invariants de Hu, compressés par sign(h)·log₁₀(1+|h|/10⁻¹⁶) avant standardisation.</li>
+</ul>
+<h3>Descripteurs de squelette (vecteur B, 4 valeurs)</h3>
+<p>Après amincissement de Zhang–Suen, le squelette est modélisé par un graphe de
+pixels pondéré par la distance euclidienne. On en extrait :</p>
+<ul>
+<li>la longueur totale (somme des arêtes, chaque arête comptée une fois) ;</li>
+<li>le nombre de points terminaux (degré 1) ;</li>
+<li>le nombre de jonctions (pixels de degré ≥ 3 regroupés spatialement pour ne compter qu'un nœud) ;</li>
+<li>la longueur moyenne des branches (chemins maximaux entre terminaux et jonctions).</li>
+</ul>
+<img src="../results/plots/skeletons.png" alt="skeletons">
+<p class="figcap">Figure 3 — Silhouettes et squelettes extraits (Zhang–Suen).</p>
+<h3>Fusion (vecteur C)</h3>
+<p>Concaténation de A et B après standardisation (z-score) de chaque bloc sur
+l'ensemble du corpus ; les paramètres de standardisation sont sauvegardés avec
+l'index pour projeter toute requête externe de la même manière.</p>
+
+<div class="pagebreak"></div>
+<h2>5. Recherche par similarité</h2>
+<h3>Moteur de recherche</h3>
+<p>Pour une image requête q et une représentation r ∈ {A, B, C}, on calcule la
+distance entre le vecteur de q et chaque vecteur indexé, puis on retourne les
+k plus proches voisins, la requête étant exclue de ses propres résultats.</p>
+<h3>Distances étudiées</h3>
+<ul>
+<li>distance euclidienne : d(q,x) = ‖q−x‖₂ ;</li>
+<li>distance de Manhattan : d(q,x) = ‖q−x‖₁.</li>
+</ul>
+<h3>Interface</h3>
+<pre>python -m src.search apple-1.jpg --rep C --metric manhattan -k 5</pre>
+<p>affiche le classement des images retrouvées avec leur distance.</p>
+
+<h2>6. Protocole d'évaluation</h2>
+<h3>Métriques</h3>
+<p>Pour chaque requête et chaque couple (représentation, distance), avec
+K ∈ {5, 10, 15} :</p>
+<ul>
+<li>Precision@K = hits@K / K ;</li>
+<li>Recall@K = hits@K / total pertinents ;</li>
+<li>F1@K = 2·hits@K / (K + total pertinents) ;</li>
+<li>mAP = moyenne des précisions moyennes sur le classement complet.</li>
+</ul>
+<h3>Protocole</h3>
+<p>Recherche exhaustive : chacune des 180 images sert de requête. Le singleton
+<code>car</code> (aucun voisin pertinent) est exclu des moyennes, d'où 179
+requêtes retenues. Les moyennes sont arithmétiques.</p>
+
+<div class="pagebreak"></div>
+<h2>7. Résultats</h2>
+<h3>Résultats quantitatifs</h3>
+<table>
+<tr><th>Distance</th><th>Vecteur</th><th>K</th><th>P@K</th><th>R@K</th><th>F1@K</th></tr>
+<tr><td>manhattan</td><td>C</td><td>5</td><td>0.8860</td><td>0.2345</td><td>0.3708</td></tr>
+<tr><td>manhattan</td><td>A</td><td>5</td><td>0.8626</td><td>0.2282</td><td>0.3609</td></tr>
+<tr><td>manhattan</td><td>B</td><td>5</td><td>0.6726</td><td>0.1779</td><td>0.2814</td></tr>
+<tr><td>euclidean</td><td>C</td><td>5</td><td>0.8503</td><td>0.2250</td><td>0.3559</td></tr>
+<tr><td>euclidean</td><td>A</td><td>5</td><td>0.8436</td><td>0.2233</td><td>0.3530</td></tr>
+<tr><td>euclidean</td><td>B</td><td>5</td><td>0.6693</td><td>0.1770</td><td>0.2800</td></tr>
+</table>
+<p class="figcap">Table 1 — P@K, R@K, F1@K à K=5 (n=179 requêtes).</p>
+<table>
+<tr><th>Distance</th><th>Vecteur</th><th>mAP</th></tr>
+<tr><td>manhattan</td><td>C</td><td><b>0.7990</b></td></tr>
+<tr><td>manhattan</td><td>A</td><td>0.7732</td></tr>
+<tr><td>manhattan</td><td>B</td><td>0.5496</td></tr>
+<tr><td>euclidean</td><td>C</td><td>0.7552</td></tr>
+<tr><td>euclidean</td><td>A</td><td>0.7370</td></tr>
+<tr><td>euclidean</td><td>B</td><td>0.5372</td></tr>
+</table>
+<p class="figcap">Table 2 — mAP par représentation et distance.</p>
+<img src="../results/plots/evaluation.png" alt="evaluation">
+<p class="figcap">Figure 4 — Évolution des métriques selon K.</p>
+<img src="../results/plots/map_bars.png" alt="map" style="max-width:70%">
+<p class="figcap">Figure 5 — mAP par configuration.</p>
+<p>Les tendances sont identiques à K=10 et K=15 (voir <code>results/evaluation.csv</code>).</p>
+
+<div class="pagebreak"></div>
+<h2>8. Analyse qualitative</h2>
+<img src="../results/plots/retrieval_apple-1.png" alt="apple">
+<p class="figcap">Figure 6 — Requête apple-1.jpg : 5 plus proches pour A et C (vert = même catégorie).</p>
+<img src="../results/plots/retrieval_bat-1.png" alt="bat">
+<p class="figcap">Figure 7 — Requête bat-1.jpg.</p>
+<img src="../results/plots/retrieval_bell-10.png" alt="bell">
+<p class="figcap">Figure 8 — Requête bell-10.jpg.</p>
+<p>Les premiers résultats appartiennent majoritairement à la catégorie de la
+requête, ce qui valide qualitativement la pertinence par préfixe.</p>
+
+<div class="pagebreak"></div>
+<h2>8.1 Implémentation et reproductibilité</h2>
+<p>Le système est écrit en Python pur autour de cinq modules
+(<code>src/preprocess.py</code>, <code>src/descriptors.py</code>,
+<code>src/features.py</code>, <code>src/search.py</code>,
+<code>src/evaluate.py</code>), soit environ 250 lignes. Les dépendances se
+limitent à NumPy, SciPy, Pillow, OpenCV-contrib (amincissement de Zhang–Suen)
+et Matplotlib pour les figures. L'index des 180 vecteurs standardisés est
+sauvegardé dans <code>results/features.npz</code> avec les moyennes et écarts-types,
+ce qui rend toute requête externe reproductible. Cinq tests unitaires couvrent
+les descripteurs et les distances.</p>
+<pre>.venv/bin/python -m unittest discover -s tests
+.venv/bin/python -m src.search apple-1.jpg --rep C --metric manhattan -k 5
+.venv/bin/python -m src.evaluate</pre>
+
+<h2>8.2 Résultats complets</h2>
+<table>
+<tr><th>Distance</th><th>Vecteur</th><th>K</th><th>P@K</th><th>R@K</th><th>F1@K</th><th>mAP</th></tr>
+<tr><td>euclidean</td><td>A</td><td>5</td><td>0.8436</td><td>0.2233</td><td>0.3530</td><td rowspan="3">0.7370</td></tr>
+<tr><td>euclidean</td><td>A</td><td>10</td><td>0.7659</td><td>0.4054</td><td>0.5301</td></tr>
+<tr><td>euclidean</td><td>A</td><td>15</td><td>0.7199</td><td>0.5712</td><td>0.6369</td></tr>
+<tr><td>euclidean</td><td>B</td><td>5</td><td>0.6693</td><td>0.1770</td><td>0.2800</td><td rowspan="3">0.5372</td></tr>
+<tr><td>euclidean</td><td>B</td><td>10</td><td>0.6039</td><td>0.3193</td><td>0.4177</td></tr>
+<tr><td>euclidean</td><td>B</td><td>15</td><td>0.5467</td><td>0.4337</td><td>0.4837</td></tr>
+<tr><td>euclidean</td><td>C</td><td>5</td><td>0.8503</td><td>0.2250</td><td>0.3559</td><td rowspan="3">0.7552</td></tr>
+<tr><td>euclidean</td><td>C</td><td>10</td><td>0.8050</td><td>0.4261</td><td>0.5572</td></tr>
+<tr><td>euclidean</td><td>C</td><td>15</td><td>0.7412</td><td>0.5881</td><td>0.6558</td></tr>
+<tr><td>manhattan</td><td>A</td><td>5</td><td>0.8626</td><td>0.2282</td><td>0.3609</td><td rowspan="3">0.7732</td></tr>
+<tr><td>manhattan</td><td>A</td><td>10</td><td>0.8173</td><td>0.4325</td><td>0.5656</td></tr>
+<tr><td>manhattan</td><td>A</td><td>15</td><td>0.7628</td><td>0.6051</td><td>0.6748</td></tr>
+<tr><td>manhattan</td><td>B</td><td>5</td><td>0.6726</td><td>0.1779</td><td>0.2814</td><td rowspan="3">0.5496</td></tr>
+<tr><td>manhattan</td><td>B</td><td>10</td><td>0.6117</td><td>0.3235</td><td>0.4232</td></tr>
+<tr><td>manhattan</td><td>B</td><td>15</td><td>0.5613</td><td>0.4454</td><td>0.4966</td></tr>
+<tr><td>manhattan</td><td>C</td><td>5</td><td><b>0.8860</b></td><td>0.2345</td><td>0.3708</td><td rowspan="3"><b>0.7990</b></td></tr>
+<tr><td>manhattan</td><td>C</td><td>10</td><td>0.8514</td><td>0.4506</td><td>0.5892</td></tr>
+<tr><td>manhattan</td><td>C</td><td>15</td><td>0.7996</td><td>0.6344</td><td>0.7075</td></tr>
+</table>
+<p class="figcap">Table 3 — Résultats complets pour K = 5, 10, 15 (n=179 requêtes).</p>
+
+<div class="pagebreak"></div>
+<h2>9. Discussion et limites</h2>
+<h3>Apport du squelette</h3>
+<p>La concaténation C améliore systématiquement la forme seule (mAP 0.7990 contre
+0.7732 en Manhattan), mais le gain provient presque entièrement du bloc A : le
+squelette seul est nettement moins discriminant sur ce corpus, car quatre
+statistiques scalaires ne capturent pas la disposition spatiale des branches.</p>
+<h3>Redondance du bloc de forme</h3>
+<p>Circularité et périmètre normalisé sont liés algébriquement (C = 4π/Pn²) ; une
+étude d'ablation pourrait retirer l'une des deux coordonnées.</p>
+<h3>Limites du protocole</h3>
+<p>La pertinence par préfixe ne juge pas la ressemblance entre catégories
+voisines, et la standardisation est estimée sur les 180 images, requêtes
+comprises : les résultats ne décrivent donc que ce corpus.</p>
+
+<h2>10. Conclusion</h2>
+<h3>Synthèse</h3>
+<p>Un système léger, interprétable et reproductible atteint une mAP de
+0.7990 sur ce corpus avec la fusion forme + squelette et la distance de
+Manhattan. Les descripteurs de contour dominent ; le squelette apporte un gain
+marginal mais réel.</p>
+<h3>Perspectives</h3>
+<p>Ablation des descripteurs redondants, vérité terrain visuelle indépendante, et
+évaluation du transfert sur un corpus disjoint avec standardisation figée.</p>
+
+<div class="pagebreak"></div>
+<h2>Références</h2>
+<ul>
+<li>M. K. Hu, <i>Visual pattern recognition by moment invariants</i>, IRE Trans. Inf. Theory, 1962.</li>
+<li>C. Y. Zhang, A. Suen, <i>A fast parallel algorithm for thinning digital patterns</i>, Comm. ACM, 1984.</li>
+<li>van der Walt et al., <i>scikit-image: image processing in Python</i>, PeerJ / JOSS, 2014.</li>
+<li>G. Bradski, <i>The OpenCV Library</i>, Dr. Dobb's Journal, 2000.</li>
+<li>A. W. M. Smeulders et al., <i>Content-based image retrieval at the end of the early years</i>, IEEE TPAMI, 22(12), 2000.</li>
+</ul>
+
+</body>
+</html>

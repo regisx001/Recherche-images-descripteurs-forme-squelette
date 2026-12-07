@@ -1,0 +1,17 @@
+\section{Moteur de recherche}
+Pour une image requête $q$ et une représentation $r\in\{A,B,C\}$, on
+calcule la distance entre le vecteur de $q$ et chaque vecteur indexé, puis
+on retourne les $k$ plus proches voisins, la requête étant exclue de ses
+propres résultats.
+
+\section{Distances étudiées}
+\begin{itemize}[nosep]
+\item distance euclidienne : $d(q,x)=\|q-x\|_2$ ;
+\item distance de Manhattan : $d(q,x)=\|q-x\|_1$.
+\end{itemize}
+
+\section{Interface}
+\begin{verbatim}
+python -m src.search apple-1.jpg --rep C --metric manhattan -k 5
+\end{verbatim}
+affiche le classement des images retrouvées avec leur distance.

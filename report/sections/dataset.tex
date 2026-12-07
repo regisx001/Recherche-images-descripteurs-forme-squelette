@@ -1,0 +1,16 @@
+\section{Description}
+Le corpus \texttt{Formes/} contient 180 images JPEG binaires (niveaux de
+255 0/255 stricts), de dimensions homogènes, représentant dix catégories
+de silhouettes : \texttt{apple}, \texttt{bat}, \texttt{bell}, \texttt{bird},
+\texttt{camel} (19 images), \texttt{car} (1 image), \texttt{carriage},
+\texttt{children}, \texttt{chopper}, \texttt{classic} (20 images chacune).
+La catégorie est déduite du préfixe du nom de fichier.
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.9\textwidth]{../results/plots/dataset_mosaic.png}
+\caption{Échantillon du corpus.}\end{figure}
+
+\section{Choix de la vérité terrain}
+Faute d'annotations fournies, la pertinence est définie par le préfixe :
+deux images sont pertinentes si elles partagent la même catégorie. Cette
+règle est reproductible mais rigide (voir discussion, chapitre~9).

@@ -1,0 +1,41 @@
+\section{Résultats quantitatifs}
+\begin{table}[H]\centering
+\begin{tabular}{llcccc}
+\toprule
+Distance & Vecteur & $K$ & P@K & R@K & F1@K \\
+\midrule
+manhattan & C & 5  & 0.8860 & 0.2345 & 0.3708 \\
+manhattan & A & 5  & 0.8626 & 0.2282 & 0.3609 \\
+manhattan & B & 5  & 0.6726 & 0.1779 & 0.2814 \\
+euclidean & C & 5  & 0.8503 & 0.2250 & 0.3559 \\
+euclidean & A & 5  & 0.8436 & 0.2233 & 0.3530 \\
+euclidean & B & 5  & 0.6693 & 0.1770 & 0.2800 \\
+\bottomrule
+\end{tabular}
+\caption{P@K, R@K, F1@K à K=5 (n=179 requêtes).}\end{table}
+
+\begin{table}[H]\centering
+\begin{tabular}{llc}
+\toprule
+Distance & Vecteur & mAP \\
+\midrule
+manhattan & C & \textbf{0.7990} \\
+manhattan & A & 0.7732 \\
+manhattan & B & 0.5496 \\
+euclidean & C & 0.7552 \\
+euclidean & A & 0.7370 \\
+euclidean & B & 0.5372 \\
+\bottomrule
+\end{tabular}
+\caption{mAP par représentation et distance.}\end{table}
+
+\begin{figure}[H]\centering
+\includegraphics[width=\textwidth]{../results/plots/evaluation.png}
+\caption{Évolution des métriques selon K.}\end{figure}
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.7\textwidth]{../results/plots/map_bars.png}
+\caption{mAP par configuration.}\end{figure}
+
+Les tendances sont identiques à $K=10$ et $K=15$ (voir
+\texttt{results/evaluation.csv}).

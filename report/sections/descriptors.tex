@@ -1,0 +1,30 @@
+\section{Descripteurs de forme et de contour (vecteur A, 10 valeurs)}
+Soit $S$ l'aire du premier plan, $P$ son périmètre (comptage des côtés de
+pixels adjacents au fond) et $B$ l'aire de la boîte englobante.
+\begin{itemize}[nosep]
+\item rapport d'aire $S/B$ ;
+\item périmètre normalisé $P/\sqrt{S}$ ;
+\item circularité $4\pi S/P^2$ ;
+\item les sept moments invariants de Hu, compressés par
+  $\mathrm{sign}(h)\log_{10}(1+|h|/10^{-16})$ avant standardisation.
+\end{itemize}
+
+\section{Descripteurs de squelette (vecteur B, 4 valeurs)}
+Après amincissement de Zhang--Suen, le squelette est modélisé par un graphe
+de pixels pondéré par la distance euclidienne. On en extrait :
+\begin{itemize}[nosep]
+\item la longueur totale (somme des arêtes, chaque arête comptée une fois) ;
+\item le nombre de points terminaux (degré 1) ;
+\item le nombre de jonctions (pixels de degré $\geq 3$ regroupés spatialement) ;
+\item la longueur moyenne des branches (chemins maximaux entre terminaux et
+  jonctions).
+\end{itemize}
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.95\textwidth]{../results/plots/skeletons.png}
+\caption{Silhouettes et squelettes extraits.}\end{figure}
+
+\section{Fusion (vecteur C)}
+Concaténation de A et B après standardisation (z-score) de chaque bloc sur
+l'ensemble du corpus ; les paramètres de standardisation sont sauvegardés
+avec l'index pour projeter toute requête externe de la même manière.

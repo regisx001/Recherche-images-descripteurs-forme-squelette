@@ -1,0 +1,15 @@
+\section{Apport du squelette}
+La concaténation C améliore systématiquement la forme seule (mAP 0.7990 contre
+0.7732 en Manhattan), mais le gain provient presque entièrement du bloc A :
+le squelette seul est nettement moins discriminant sur ce corpus, car quatre
+statistiques scalaires ne capturent pas la disposition spatiale des branches.
+
+\section{Redondance du bloc de forme}
+Circularité et périmètre normalisé sont liés algébriquement
+($C=4\pi/P_n^2$) ; une étude d'ablation pourrait retirer l'une des deux
+coordonnées.
+
+\section{Limites du protocole}
+La pertinence par préfixe ne juge pas la ressemblance entre catégories
+voisines, et la standardisation est estimée sur les 180 images, requêtes
+comprises : les résultats ne décrivent donc que ce corpus.
