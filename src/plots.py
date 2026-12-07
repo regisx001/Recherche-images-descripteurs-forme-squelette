@@ -18,10 +18,12 @@ EXAMPLES = ["apple-1.jpg", "bat-1.jpg", "bell-10.jpg", "bird-1.jpg", "car-01.jpg
 
 
 def category(name: str) -> str:
+    """Extrait la catégorie d'un nom de fichier (ex: 'apple-1.jpg' -> 'apple')."""
     return Path(name).stem.rsplit("-", 1)[0]
 
 
 def fig_dataset():
+    """Mosaïque d'un échantillon du dataset (20 images, 10 catégories)."""
     names = sorted(p.name for p in DATASET.glob("*.jpg"))
     sample = [n for n in names if n.endswith(("-1.jpg", "-01.jpg", "-10.jpg"))][:20]
     fig, axes = plt.subplots(4, 5, figsize=(10, 8))
@@ -36,6 +38,7 @@ def fig_dataset():
 
 
 def fig_preprocessing():
+    """Comparaison image brute / masque binaire pour 4 exemples."""
     fig, axes = plt.subplots(2, 4, figsize=(11, 5.5))
     for col, name in enumerate(["apple-1.jpg", "bat-1.jpg", "bell-10.jpg", "car-01.jpg"]):
         raw = np.asarray(Image.open(DATASET / name).convert("L"))
@@ -54,12 +57,14 @@ def fig_preprocessing():
 
 
 def fig_skeletons():
+    """Superposition du squelette (Zhang-Suen) sur le masque pour 5 exemples."""
     fig, axes = plt.subplots(2, len(EXAMPLES), figsize=(13, 5))
     for col, name in enumerate(EXAMPLES):
         mask = load_mask(DATASET / name)
         axes[0, col].imshow(mask, cmap="gray")
         axes[0, col].set_title(name, fontsize=9)
         skel = skeletonize(mask)
+        # Masque assombri en arrière-plan, squelette en couleur par-dessus
         axes[1, col].imshow(mask // 4, cmap="gray")
         axes[1, col].imshow(np.ma.masked_where(~skel, skel), cmap="autumn")
         for ax in (axes[0, col], axes[1, col]):
@@ -73,6 +78,7 @@ def fig_skeletons():
 
 
 def fig_evaluation():
+    """Courbes P/R/F1 en fonction de K, et mAP, pour chaque combinaison rep x métrique."""
     import csv
     rows = list(csv.DictReader((ROOT / "results" / "evaluation.csv").open()))
     ks = sorted({int(r["k"]) for r in rows})
@@ -97,12 +103,14 @@ def fig_evaluation():
 
 
 def fig_retrieval_examples():
+    """Pour 3 requêtes, affiche les 5 plus proches voisins avec les vecteurs A et C."""
     with np.load(ARCHIVE) as z:
         names = z["names"].tolist()
         vecs = {r: z[r] for r in REPS}
     for query in EXAMPLES[:3]:
         i = names.index(query)
         fig, axes = plt.subplots(2, 6, figsize=(13, 4.5))
+        # Deux lignes : résultats avec le vecteur A, puis avec la fusion C
         for row, rep in enumerate(("A", "C")):
             scores = distance(vecs[rep][i], vecs[rep], "manhattan")
             order = sorted((j for j in range(len(names)) if j != i),
@@ -116,6 +124,7 @@ def fig_retrieval_examples():
                     ax.set_ylabel(f"vecteur {rep}")
                     ax.set_title("requete", fontsize=8)
                 else:
+                    # Titre en vert si même catégorie, rouge sinon
                     ok = category(name) == category(query)
                     ax.set_title(name, fontsize=7, color="green" if ok else "red")
         fig.suptitle(f"Requete {query} — 5 plus proches (Manhattan), vert = meme categorie")
@@ -125,10 +134,11 @@ def fig_retrieval_examples():
 
 
 def fig_category_map():
+    """Barres de mAP par représentation et distance (K=5)."""
     import csv
     from collections import defaultdict
     rows = list(csv.DictReader((ROOT / "results" / "evaluation.csv").open()))
-    # per-category mAP would need per-category eval; approximate with global bar chart of mAP by rep/metric
+    # mAP global par combinaison rep x métrique (le mAP ne dépend pas de K)
     labels, vals = [], []
     for r in rows:
         if r["k"] == "5":
@@ -145,6 +155,7 @@ def fig_category_map():
 
 
 def main():
+    """Génère toutes les figures du rapport dans results/plots/."""
     PLOTS.mkdir(parents=True, exist_ok=True)
     fig_dataset()
     fig_preprocessing()
